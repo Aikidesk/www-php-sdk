@@ -175,6 +175,7 @@ class Response implements ResponseInterface, ArrayAccess
      *                      <p>
      *                      The return value will be casted to boolean if non-boolean was returned.
      */
+    #[\ReturnTypeWillChange]
     public function offsetExists($offset)
     {
         return isset($this->data[$offset]);
@@ -190,6 +191,7 @@ class Response implements ResponseInterface, ArrayAccess
      *                      </p>
      * @return mixed Can return all value types.
      */
+    #[\ReturnTypeWillChange]
     public function offsetGet($offset)
     {
         return isset($this->data[$offset]) ? $this->data[$offset] : null;
@@ -208,6 +210,7 @@ class Response implements ResponseInterface, ArrayAccess
      *                      </p>
      * @return void
      */
+    #[\ReturnTypeWillChange]
     public function offsetSet($offset, $value)
     {
         if ($offset === null) {
@@ -227,6 +230,7 @@ class Response implements ResponseInterface, ArrayAccess
      *                      </p>
      * @return void
      */
+    #[\ReturnTypeWillChange]
     public function offsetUnset($offset)
     {
         unset($this->data[$offset]);

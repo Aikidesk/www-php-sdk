@@ -3,12 +3,12 @@ namespace Aikidesk\SDK\WWW\HttpClients;
 
 use Aikidesk\SDK\WWW\Api;
 use Aikidesk\SDK\WWW\Contracts\RequestInterface;
+use Aikidesk\SDK\WWW\Exceptions\ConnectionException;
 use Aikidesk\SDK\WWW\Response;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Exception\TransferException;
 use GuzzleHttp\Psr7\Request;
-use Psr\Http\Message\ResponseInterface;
 
 /**
  * Class GuzzleV6
@@ -72,34 +72,18 @@ class GuzzleV6 implements RequestInterface
             }
             $response = $this->client->send($request, $options);
         } catch (RequestException $e) {
-            $rawResponse = $e->getResponse();
-
-            $httpCode = 500;
-            $errorMsg = '';
-            $meta = [];
-            if ($rawResponse instanceof ResponseInterface) {
-                $httpCode = $e->getResponse()->getStatusCode();
-                $json_exception = json_encode($e->getResponse()->getBody(), true);
-                if ($json_exception === false) {
-                    $httpCode = $e->getCode();
-                    $errorMsg = $e->getMessage();
-                } else {
-                    if (isset($json_exception['error_message'])) {
-                        $errorMsg = $json_exception['error_message'];
-                    } else {
-                        if (isset($json_exception['error'])) {
-                            $errorMsg = $json_exception['error'];
-                        }
-                    }
-                }
-                $meta = ['body' => (string) $e->getResponse()->getBody()];
+            $answer = $e->getResponse();
+            if ($answer === null) {
+                throw new ConnectionException('', 500, $request->getUri(), ['prevException' => $e]);
             }
-
-            $meta['prevException'] = $e;
-            Api::throwException($httpCode, $errorMsg, $request->getUri(), $meta);
+            Api::throwException(
+                $answer->getStatusCode(),
+                '',
+                $request->getUri(),
+                ['body' => (string) $answer->getBody(), 'prevException' => $e]
+            );
         } catch (TransferException $e) {
-            $meta['prevException'] = $e;
-            Api::throwException($e->getCode(), $e->getMessage(), $request->getUri(), $meta);
+            throw new ConnectionException($e->getMessage(), 500, $request->getUri(), ['prevException' => $e]);
         }
 
         return $response;

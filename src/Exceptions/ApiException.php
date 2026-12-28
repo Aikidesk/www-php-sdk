@@ -58,6 +58,37 @@ class ApiException extends Exception
     }
 
     /**
+     * What went wrong, for a log: it can hold technical details. getMessage() is empty for an answer of the API.
+     *
+     * @return string
+     */
+    public function getReason()
+    {
+        $body = $this->getBody();
+        if (isset($body['error']) && is_array($body['error'])) {
+            $body = $body['error'];
+        }
+
+        $reasons = [];
+        if (is_array($body)) {
+            $reasons = [$body['error_message'] ?? null, $body['error'] ?? null];
+            $errors = $body['errors'] ?? null;
+            if (is_array($errors)) {
+                array_walk_recursive($errors, function ($text) use (&$reasons) {
+                    $reasons[] = $text;
+                });
+            }
+        }
+        foreach ($reasons as $reason) {
+            if (is_string($reason) && $reason !== '') {
+                return $reason;
+            }
+        }
+
+        return $this->getPrevious() === null ? $this->getMessage() : $this->getPrevious()->getMessage();
+    }
+
+    /**
      * @return array
      */
     public function getMeta()
