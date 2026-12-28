@@ -30,6 +30,11 @@ class Instances
     private $instancesUsers;
 
     /**
+     * @var \Aikidesk\SDK\WWW\Resources\InstancesSettings
+     */
+    private $instancesSettings;
+
+    /**
      * @var \Aikidesk\SDK\WWW\Resources\InstancesBillingEvents
      */
     private $instancesBillingEvents;
@@ -42,11 +47,11 @@ class Instances
     public function __construct(
         RequestInterface $request,
         $instanceId = null,
-        InstancesOAuth $instancesOAuth = null,
-        InstancesUsers $instancesUser = null,
-        InstancesSettings $instanceSetting = null,
-        InstancesBillingEvents $instanceBillingEvents = null,
-        InstancesStatsInternal $instanceStatInternal = null
+        ?InstancesOAuth $instancesOAuth = null,
+        ?InstancesUsers $instancesUser = null,
+        ?InstancesSettings $instanceSetting = null,
+        ?InstancesBillingEvents $instanceBillingEvents = null,
+        ?InstancesStatsInternal $instanceStatInternal = null
     ) {
         $this->setId($instanceId);
         $this->instancesOAuth = $instancesOAuth;

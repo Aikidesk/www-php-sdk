@@ -100,7 +100,7 @@ class Users
             $input['with'] = $optional['with'];
         }
 
-        return $this->request->get(sprintf('user/%1sd', $userId), $input);
+        return $this->request->get(sprintf('user/%1d', $userId), $input);
     }
 
     /**
